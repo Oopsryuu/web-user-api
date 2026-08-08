@@ -16,39 +16,22 @@ let userSchema = new Schema({
 
 let User;
 
-// module.exports.connect = function () {
-//   return new Promise(function (resolve, reject) {
-//     const options = {
-//       maxPoolSize: 10,
-//     };
-//     let db = mongoose.createConnection(mongoDBConnectionString, options);
-//
-//     db.on("error", (err) => {
-//       reject(err);
-//     });
-//
-//     db.once("open", () => {
-//       User = db.model("users", userSchema);
-//       resolve();
-//     });
-//   });
-// };
-let isConnected = false;
-module.exports.connect = async function () {
-  if (isConnected) {
-    return;
-  }
-
-  try {
-    await mongoose.connect(mongoDBConnectionString, {
+module.exports.connect = function () {
+  return new Promise(function (resolve, reject) {
+    const options = {
       maxPoolSize: 10,
+    };
+    let db = mongoose.createConnection(mongoDBConnectionString, options);
+
+    db.on("error", (err) => {
+      reject(err);
     });
 
-    isConnected = true;
-    console.log("MongoDB connect success");
-  } catch (err) {
-    console.error("MongoDB connect fail:", err);
-  }
+    db.once("open", () => {
+      User = db.model("users", userSchema);
+      resolve();
+    });
+  });
 };
 
 module.exports.registerUser = function (userData) {
